@@ -1,0 +1,10 @@
+mon token : {
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImUxMDM2M2U1LTg3NDktNDQyZi04M2MzLWIyNjJmOTQ2MDg0NiIsImlhdCI6MTc3NjY0Mzk0MiwiZXhwIjoxNzc3MjQ4NzQyfQ.ad9gcQ6w6KkC4t0StS8Afsb8K4pG2QUVdmjhl-ETQek",
+  "user": {
+    "id": "e10363e5-8749-442f-83c3-b262f9460846",
+    "email": "test@test.com",
+    "username": "testuser",
+    "displayName": "Test User",
+    "academicStatus": "student"
+  }
+}

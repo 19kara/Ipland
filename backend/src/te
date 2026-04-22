@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Socket</title>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: 40px auto; padding: 20px; }
+    #messages { border: 1px solid #ccc; height: 300px; overflow-y: auto; padding: 10px; margin-bottom: 10px; }
+    input { width: 70%; padding: 8px; }
+    button { padding: 8px 16px; margin-left: 5px; cursor: pointer; }
+    .msg { margin: 5px 0; padding: 5px; background: #f0f0f0; border-radius: 4px; }
+    .system { color: #888; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h2>🧪 Test Socket.IO — Academi</h2>
+
+  <div>
+    <input id="token" placeholder="Collez votre JWT token ici" style="width:100%"/>
+    <br><br>
+    <input id="channelId" placeholder="Channel ID" style="width:45%"/>
+    <button onclick="connect()">Connecter</button>
+    <button onclick="joinChannel()">Rejoindre salon</button>
+  </div>
+
+  <br>
+  <div id="messages"></div>
+
+  <input id="messageInput" placeholder="Votre message..." onkeyup="handleTyping(event)"/>
+  <button onclick="sendMessage()">Envoyer</button>
+
+  <script>
+    let socket;
+
+    function log(text, isSystem = false) {
+      const div = document.getElementById('messages');
+      const p = document.createElement('p');
+      p.className = isSystem ? 'system' : 'msg';
+      p.textContent = text;
+      div.appendChild(p);
+      div.scrollTop = div.scrollHeight;
+    }
+
+    function connect() {
+      const token = document.getElementById('token').value;
+      if (!token) return alert('Token requis');
+
+      socket = io('http://localhost:5000', { auth: { token } });
+
+      socket.on('connect', () => log('✅ Connecté au serveur', true));
+      socket.on('disconnect', () => log('🔴 Déconnecté', true));
+      socket.on('joined_channel', (data) => log(`📢 ${data.message}`, true));
+      socket.on('error', (data) => log(`❌ Erreur: ${data.message}`, true));
+      socket.on('new_message', (msg) => log(`${msg.author.username}: ${msg.content}`));
+      socket.on('user_typing', (data) => log(`✏️ ${data.username} est en train d'écrire...`, true));
+      socket.on('user_stop_typing', () => log('', true));
+    }
+
+    function joinChannel() {
+      const channelId = document.getElementById('channelId').value;
+      if (!socket || !channelId) return alert('Connectez-vous d\'abord et entrez un Channel ID');
+      socket.emit('join_channel', { channelId });
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('messageInput');
+      const channelId = document.getElementById('channelId').value;
+      if (!socket || !input.value.trim()) return;
+      socket.emit('send_message', { channelId, content: input.value });
+      input.value = '';
+    }
+
+    let typingTimeout;
+    function handleTyping(e) {
+      const channelId = document.getElementById('channelId').value;
+      if (e.key === 'Enter') return sendMessage();
+      if (!socket || !channelId) return;
+      socket.emit('typing', { channelId });
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => socket.emit('stop_typing', { channelId }), 1500);
+    }
+  </script>
+</body>
+</html>
